@@ -1,0 +1,7 @@
+{
+  "_说明": "复制本文件为 user_dwg.json，把 template 改成 DWG 文件夹里您要用的母版文件名（建议先在该 DWG 里把要变的文字改成 {{图号}}、{{规格型号}} 等与 JSON 一致的占位符）。",
+  "template": "钢轮总图模板_参数占位.dxf",
+  "params": "wheel_CL10AT03.json",
+  "output_ext": "dxf",
+  "output_basename": ""
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>客户产品单价管控 — 流程思维导图</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #fff;
+      --text: #1a1a1a;
+      --muted: #5c6370;
+      --border: #e1e4e8;
+      --accent: #0969da;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    h1 { font-size: 1.35rem; font-weight: 600; margin: 0 0 0.5rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.75rem; }
+    button {
+      cursor: pointer;
+      font-size: 0.875rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button:hover { filter: brightness(0.97); }
+    button.primary:hover { filter: brightness(1.08); }
+    #toast {
+      font-size: 0.8rem;
+      color: var(--accent);
+      min-height: 1.2em;
+    }
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 0.35rem; }
+    #source {
+      width: 100%;
+      min-height: 220px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.78rem;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      background: #fafbfc;
+    }
+    .diagram-wrap {
+      overflow: auto;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      background: #fff;
+      min-height: 120px;
+    }
+    .mermaid { display: flex; justify-content: center; }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>客户 · 产品 · 单价管控流程（思维导图）</h1>
+    <p class="sub">本地双击打开本 HTML 即可查看。下方源码可复制到 Notion、语雀、Obsidian、GitHub 等支持 Mermaid 的编辑器。</p>
+
+    <div class="card">
+      <div class="row">
+        <button type="button" class="primary" id="btnCopy">复制 Mermaid 源码</button>
+        <button type="button" id="btnSelect">全选源码</button>
+        <span id="toast"></span>
+      </div>
+      <label for="source">Mermaid 源码（可直接修改后点「重新渲染」）</label>
+      <textarea id="source" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:0.6rem;margin-bottom:0">
+        <button type="button" class="primary" id="btnRender">重新渲染</button>
+      </div>
+      <p class="hint">若导图不显示，请检查网络（需加载 jsDelivr 上的 mermaid）。也可将整段源码粘贴到 <a href="https://mermaid.live" target="_blank" rel="noopener">mermaid.live</a> 在线编辑导出 PNG/SVG。</p>
+    </div>
+
+    <div class="card">
+      <label>预览</label>
+      <div class="diagram-wrap" id="diagramHost"></div>
+    </div>
+  </div>
+
+  <script>
+    const defaultSource = `mindmap
+  root((客户产品单价体系))
+    战略目标
+      下单必有单价
+      价格主数据可追溯
+    新品路径
+      研发或商品建品号
+      同步通知销售申请单价
+      定价维度客户加产品加配件
+      单价未批则不入正式系统
+    老品治理
+      导出在用品号与客户
+      补全缺失单价与配件价
+      批量导入客户产品价格表
+      设生效日与失效日
+    主数据与表结构
+      客户产品价格主表
+      可选配件加价或子表
+      变更履历与审批单号
+    订单门禁
+      保存订单校验单价存在
+      无单价则阻断或转特批
+    权限与职责
+      取消业务员编辑单价
+      定价岗或商务维护价表
+      销售仅可发起单价申请
+      财务或管理层审批生效
+    运营维护
+      定期复核价格有效期
+      促销与临时价走审批
+      报表监控无单价可下单风险`;
+
+    const ta = document.getElementById("source");
+    const host = document.getElementById("diagramHost");
+    const toast = document.getElementById("toast");
+
+    ta.value = defaultSource;
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "loose",
+      mindmap: { useMaxWidth: true },
+      theme: "neutral",
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      if (msg) setTimeout(() => { toast.textContent = ""; }, 2500);
+    }
+
+    async function renderDiagram() {
+      const code = ta.value.trim();
+      host.innerHTML = "";
+      const pre = document.createElement("pre");
+      pre.className = "mermaid";
+      pre.textContent = code;
+      host.appendChild(pre);
+      try {
+        await mermaid.run({ nodes: [pre] });
+      } catch (e) {
+        showToast("渲染失败，请检查语法: " + (e && e.message ? e.message : String(e)));
+      }
+    }
+
+    document.getElementById("btnCopy").addEventListener("click", async () => {
+      const t = ta.value;
+      try {
+        await navigator.clipboard.writeText(t);
+        showToast("已复制到剪贴板");
+      } catch {
+        ta.select();
+        document.execCommand("copy");
+        showToast("已尝试复制（若失败请手动 Ctrl+C）");
+      }
+    });
+
+    document.getElementById("btnSelect").addEventListener("click", () => {
+      ta.focus();
+      ta.select();
+    });
+
+    document.getElementById("btnRender").addEventListener("click", () => {
+      renderDiagram();
+      showToast("已重新渲染");
+    });
+
+    renderDiagram();
+  </script>
+</body>
+</html>
